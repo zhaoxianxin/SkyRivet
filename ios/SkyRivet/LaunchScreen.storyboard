@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23504" targetRuntime="iOS.CocoaTouch" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="sky-vc-001">
+<device id="retina6_12" orientation="landscape" appearance="light"/>
+<dependencies><deployment identifier="iOS"/><plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/></dependencies>
+<scenes><scene sceneID="sky-sc-001"><objects>
+<viewController id="sky-vc-001" sceneMemberID="viewController"><view key="view" contentMode="scaleToFill" id="sky-bg-001">
+<rect key="frame" x="0" y="0" width="852" height="393"/><autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+<color key="backgroundColor" red="0.078" green="0.125" blue="0.224" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></view></viewController>
+<placeholder placeholderIdentifier="IBFirstResponder" id="sky-fr-001" sceneMemberID="firstResponder"/></objects></scene></scenes>
+</document>

@@ -1,0 +1,6 @@
+<resources>
+    <style name="SkyRivetTheme" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">#142039</item>
+        <item name="android:colorAccent">#ffc34c</item>
+    </style>
+</resources>
