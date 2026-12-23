@@ -86,6 +86,7 @@ void Game::clear() {
     controlsOff();
     underlying.clear();
     tracers.clear();
+    shells.clear();
     duel.reset();
     removeAllChildren();
     notice=overlay=nullptr;
@@ -96,6 +97,12 @@ void Game::clear() {
 }
 void Game::background() {
     auto size=Director::getInstance()->getWinSize();
+    if(theme==3 || theme==4) {
+        auto backdrop=art(ui,theme==3?"hangar":"stadium",640,360,size.width);
+        auto dims=backdrop->getContentSize();
+        backdrop->setScale(std::max(size.width/dims.width,size.height/dims.height));
+        return;
+    }
     art(ui,theme?"arena"+to_string(theme):"sky",640,360,std::max({1920.f,size.width,size.height*16/9}));
     auto air=art(ui,"blimp",81,203,137);
     air->runAction(RepeatForever::create(Sequence::create(
@@ -109,15 +116,23 @@ Game::Vehicle Game::vehicle(Node* p,Build b,int side,float x,float y,float scale
     v.body=group(p,x,720-y);
     v.body->setScale(side?-scale:scale,scale);
     art(v.body,bodyName(b,side),0,720,256);
+    if(b.chip)art(v.body,"chip"+to_string(b.chip),-3,716,37);
     float reach=b.reach()*64, row=720-64*b.height();
     slab(v.body,reach-68,row-13,68,26,navy);
     slab(v.body,reach-66,row-8,67,11,muted);
     v.tool=art(v.body,"tool"+to_string(b.weapon),reach,row,96);
     if(!b.weapon)v.tool->runAction(RepeatForever::create(RotateBy::create(.82f,360)));
+    if(b.weapon==laser) {
+        v.lens=art(v.body,"spark",reach+29,row,29);
+        v.lens->setColor(Color3B(255,117,183));
+        v.lens->setOpacity(185);
+    }
     if(b.gadget) {
-        art(v.body,"mod"+to_string(b.gadget),-b.width()*64+7,685,53);
-        v.aura=art(v.body,b.gadget==1?"shield":b.gadget==2?"flame":"spark",
-                   b.gadget==2?-b.width()*64-56:6,b.gadget==2?685:709,b.gadget==1?310:94);
+        bool pad=b.gadget==bumper;
+        v.device=art(v.body,"mod"+to_string(b.gadget),pad?reach+13:-b.width()*64+7,
+                     pad?746:b.gadget==hopper?737:685,pad?62:53);
+        v.aura=art(v.body,b.gadget==1?"shield":b.gadget==2?"flame":b.gadget==gyro?"shock":"spark",
+                   pad?reach+34:b.gadget==2?-b.width()*64-56:6,pad?747:b.gadget==2?685:709,b.gadget==1?310:94);
         v.aura->setVisible(false);
     }
     for(int j=0;j<2;++j)

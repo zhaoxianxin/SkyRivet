@@ -26,14 +26,15 @@ void Game::preview(Build b) {
 }
 
 void Game::garage() {
-    theme=0;
+    theme=3;
     clear();
     auto b=career.equipped();
-    art(ui,"mark",84,65,83);
+    art(ui,"stats",183,66,285,92);
+    art(ui,"mark",88,64,76);
     auto logo=text(ui,"云轨擂台",134,54,42,white,0,true);
     logo->setSkewX(10);
     logo->enableShadow(Color4B(15,36,66,235),Size(4,-6),0);
-    text(ui,"S K Y R I V E T",140,94,17,navy,0,true);
+    text(ui,"S K Y R I V E T",140,90,16,gold,0,true);
     for(int i=0;i<3;++i) {
         float x=391+106*i;
         bool on=i==career.active;
@@ -58,6 +59,9 @@ void Game::garage() {
 
     art(ui,"board",963,352,553,474);
     text(ui,"装配台",725,161,30,white,0,true);
+    art(ui,"selected",906,164,145,59);
+    text(ui,"试车场",906,159,22,mint,.5,true);
+    hot(906,164,147,61,[this]{trialBay=(career.active+1)%3;trial();});
     art(ui,"bolt",996,160,32);
     text(ui,"功率  "+to_string(b.load())+" / "+to_string(b.capacity()),1196,161,23,gold,1,true);
     for(int i=0;i<5;i++) {
@@ -81,6 +85,14 @@ void Game::garage() {
     hot(192,369,126,132,[this]{edit(Rear);});
     hot(424,369,126,132,[this]{edit(Front);});
     hot(128,253,108,97,[this]{edit(ModuleSlot);});
+    art(ui,"flat",139,151,187,72);
+    art(ui,"chip"+to_string(b.chip),83,146,44);
+    text(ui,b.chip?chipNames[b.chip]:"战术芯片",162,146,22,b.chip?tints[b.chip]:mint,.5,true);
+    hot(139,151,188,78,[this]{chips();});
+    art(ui,"selected",538,151,221,73);
+    art(ui,"relay",478,147,56);
+    text(ui,"车队接力",565,146,23,gold,.5,true);
+    hot(538,151,226,77,[this]{swapping=-1;relay();});
     art(ui,"flat",173,641,248,92);
     art(ui,"bolt",94,636,43);
     text(ui,"核心  Lv."+to_string(career.core+1),195,619,23,white,.5,true);
@@ -93,7 +105,7 @@ void Game::garage() {
     art(ui,"flat",415,641,213,92);
     art(ui,"wrench",359,636,48);
     text(ui,"工坊",451,635,28);
-    hot(415,641,213,96,[this]{workshop(6+career.rig().weapon);});
+    hot(415,641,213,96,[this]{workshop(career.rig().gunId());});
     art(ui,"flat",635,641,207,92);
     art(ui,"cup",584,635,47);
     text(ui,"联赛",668,635,28);
@@ -113,33 +125,46 @@ void Game::edit(Slot s) {
     hot(164,73,226,88,[this]{garage();});
     text(ui,string("更换")+slots[s],463,66,38,white,.5,true)->enableShadow(Color4B(15,36,66,225),Size(3,-4),0);
     preview(b);
-    art(ui,"board",960,347,554,609);
-    text(ui,"可用零件",722,91,30,white,0,true);
-    text(ui,"功率  "+to_string(b.load())+" / "+to_string(b.capacity()),1198,91,23,gold,1);
+    bool dense=choices(s)>6;
+    art(ui,"board",960,dense?359:347,554,dense?679:609);
+    text(ui,"可用零件",722,dense?68:91,30,white,0,true);
+    text(ui,"功率  "+to_string(b.load())+" / "+to_string(b.capacity()),1198,dense?68:91,23,gold,1);
     for(int j=0;j<choices(s);++j) {
-        float y=166+j*91;
+        float row=dense?71:91;
+        float y=(dense?136:166)+j*row;
         int id=partId(s,j);
         Build candidate=b;
         candidate.set(s,j);
+        candidate=career.rated(candidate);
         bool chosen=b.pick(s)==j;
         bool locked=id>=0 && !career.available(id);
         bool over=candidate.load()>candidate.capacity();
-        art(ui,chosen?"selected":"tile",960,y,494,91);
-        icon(ui,id,769,y-4,60);
-        text(ui,titleOf(id),836,y-20,25,white,0,true);
+        art(ui,chosen?"selected":"tile",960,y,494,row);
+        icon(ui,id,769,y-4,dense?49:60);
+        text(ui,titleOf(id),836,y-18,dense?22:25,white,0,true);
         string detail=locked?"巡回赛第 "+to_string(unlockAt(id))+" 站后解锁":
             over?"功率不足，先卸辅助装置":id<0?"卸下辅助装置":hints[id];
-        text(ui,detail,836,y+11,19,locked||over?coral:muted,0);
+        if(!locked && !over && !chosen) {
+            int armor=candidate.health()-b.health(), attack=candidate.damage()-b.damage();
+            if(s==Gun)detail+="   ·   单次伤害 "+signedNumber(attack);
+            else if(s==Hull || s==Rear || s==Front) {
+                detail+="   耐久 "+signedNumber(armor);
+                if(s==Hull)detail+="   伤害 "+signedNumber(attack);
+                else detail+=StringUtils::format("   速度 %+.1f",candidate.speed()-b.speed());
+            }
+        }
+        text(ui,detail,836,y+10,18,locked||over?coral:muted,0);
         text(ui,chosen?"已装":locked?"锁定":watts(id)?to_string(watts(id))+" W":"装配",
              1181,y-20,21,chosen?mint:gold,1,true);
-        hot(960,y,494,89,[this,s,j,locked,over]{
+        hot(960,y,494,row-1,[this,s,j,locked,over]{
             if(locked){toast("也可通过补给箱或工坊合成解锁");return;}
             if(over){toast("超过功率上限，请先更换底盘或卸下辅助装置");return;}
             if(career.equip(s,j)){save();garage();}
         },locked||over?-2:id);
     }
     if(s==Gun) {
-        text(ui,"挂点",101,638,23,white);
+        art(ui,"stats",102,640,99,71);
+        text(ui,"挂点",102,637,23,white);
         for(int i=0;i<3;i++){
             float x=236+i*161;
             art(ui,b.mount==i?"go":"flat",x,641,152,76);
@@ -149,7 +174,7 @@ void Game::edit(Slot s) {
     } else {
         art(ui,"stats",350,638,600,79);
         text(ui,"点选零件，或将零件拖到战车上安装",350,633,23,white);
-        text(ui,s==ModuleSlot?"辅助装置在战斗中自动触发":"轮径差会改变车身倾角和攻击高度",960,580,22,mint);
+        if(s==Hull)text(ui,"底盘决定功率、轴距和基础耐久",960,580,22,mint);
     }
 }
 
@@ -163,25 +188,26 @@ void Game::workshop(int id) {
     button(ui,"返回车库",1087,102,210);
     hot(1087,102,220,88,[this]{garage();});
     for(int i=0;i<partCount;i++) {
-        float x=148+(i%5)*135,y=222+(i/5)*150;
-        art(ui,i==id?"pick":"part",x,y,130,148);
-        icon(ui,i,x,y-26,61);
-        text(ui,titles[i],x,y+17,20,white,.5,true);
+        float x=137+(i%6)*113,y=205+(i/6)*113;
+        art(ui,i==id?"pick":"part",x,y,111,113);
+        icon(ui,i,x,y-21,46);
+        text(ui,titles[i],x,y+11,19,white,.5,true);
         text(ui,career.available(i)?"Lv."+to_string(career.ranks[i]+1)+"   ×"+to_string(career.copies[i]):"未解锁",
-             x,y+46,18,career.available(i)?mint:muted);
-        hot(x,y,131,146,[this,i]{workshop(i);});
+             x,y+34,17,career.available(i)?mint:muted);
+        hot(x,y,111,111,[this,i]{workshop(i);});
     }
-    art(ui,"part",688,522,130,148);
-    art(ui,"crate",688,503,83);
-    text(ui,"补给 ×"+to_string(career.crates),688,560,20,gold);
-    hot(688,522,130,148,[this]{supply();});
+    art(ui,"flat",345,100,142,70);
+    art(ui,"crate",310,95,47);
+    text(ui,"×"+to_string(career.crates),365,95,21,gold);
+    hot(345,100,147,76,[this]{supply();});
     text(ui,"每回收 1 张蓝图获得 1 份粉末，2 份可合成任意蓝图",416,618,21,muted);
     art(ui,"board",984,391,423,487);
     icon(ui,id,984,225,91);
     text(ui,titleOf(id)+"   Lv."+to_string(career.ranks[id]+1),984,307,28,white,.5,true);
     int n=career.ranks[id]+1;
-    string benefit=id<3?"耐久 +8":id<6?"单轮耐久 +3":id<11?"伤害 +"+to_string(id==9?1:id==7?4:2):
-        id==11?"护盾 +6":id==12?"推力 +5":"修复 +3";
+    string benefit=id<3 || id==19?"耐久 +8":id<6 || id==17 || id==18?"单轮耐久 +3":(id<11 || id==mortarId || id==20 || id==22)?"伤害 +"+to_string(id==9 || id==22?1:id==7?4:id==20?6:2):
+        id==21?"反弹速度 +1.25":id==23?"起跳速度 +0.5":
+        id==11?"护盾 +6":id==12?"推力 +5":id==15?"牵引力 +4":id==16?"回正力矩 +9":"修复 +3";
     text(ui,n>maxRank?"强化已满级":"融合强化    "+benefit,984,353,22,mint);
     text(ui,"蓝图  "+to_string(career.copies[id])+" / "+to_string(n),984,399,22,muted);
     button(ui,n>maxRank?"已满级":"融合  "+to_string(n*30)+" 金币",984,475,355,true);
@@ -218,7 +244,8 @@ void Game::supply(bool reveal) {
             card->setScale(.01f);
             card->runAction(Sequence::create(DelayTime::create(i*.09f),EaseBackOut::create(ScaleTo::create(.28f,1)),nullptr));
         }
-        text(ui,"已存入工坊，可用于融合或回收",640,463,23,mint);
+        bool justUnlocked=career.opened==3 && career.relayWins==0;
+        text(ui,justUnlocked?"累计开箱 3 次，已解锁静电脉冲芯片":"已存入工坊，可用于融合或回收",640,463,23,mint);
     } else {
         art(ui,"crate",640,288,216);
         text(ui,"库存 "+to_string(career.crates)+" 箱     ·     快速对战胜场 "+to_string(career.meter)+" / 2",640,419,25,mint);
@@ -227,15 +254,52 @@ void Game::supply(bool reveal) {
     button(ui,"返回车库",394,551,211);
     hot(394,551,216,92,[this]{garage();});
     button(ui,"去工坊",631,551,207);
-    hot(631,551,213,92,[this]{workshop(6+career.rig().weapon);});
+    hot(631,551,213,92,[this]{workshop(career.rig().gunId());});
     button(ui,career.crates?"开箱 ×"+to_string(career.crates):"快速对战",881,551,242,true);
     hot(881,551,246,92,[this]{if(career.crates)supply(true);else scout({Sprint,career.sprintSeed});});
 }
 void Game::help() {
     modal();
     text(overlay,"车手指南",640,159,38,gold,.5,true);
-    const char* lines[]={"点选装配台的零件，可拖到车上或直接点选安装。","大小轮混装会改变倾角，武器支持调节挂点高度。","武器和辅助装置共用底盘功率，装置自动触发。","对战 12 秒后轨道收窄，伤害翻倍，20 秒比耐久。","开箱收集蓝图，在工坊融合、回收或合成零件。","三套车库自动保存，核心和零件等级共享。"};
+    const char* lines[]={"点选装配台的零件，可拖到车上或直接点选安装。","大小轮混装会改变倾角，武器支持调节挂点高度。","武器和辅助装置共用底盘功率，装置自动触发。","越车碰墙后倒车。20 秒后墙变红，先触墙出局。","开箱收集蓝图，在工坊融合、回收或合成零件。","三车可各装一枚芯片，接力赛胜车保留耐久。"};
     for(int i=0;i<6;i++)text(overlay,lines[i],640,226+i*43,24);
     button(overlay,"明白了",640,543,250,true);
     hot(640,543,257,95,[this]{dismiss();});
+}
+
+void Game::chips() {
+    theme=3;
+    clear();
+    auto b=career.equipped();
+    button(ui,"返回车库",164,73,220);
+    hot(164,73,224,88,[this]{garage();});
+    art(ui,"stats",475,73,358,82);
+    text(ui,"车库 "+to_string(career.active+1)+"    /    战术芯片",475,69,26,white,.5,true);
+    preview(b);
+    art(ui,"board",952,360,586,658);
+    text(ui,"独立插槽",704,88,30,white,0,true);
+    text(ui,"不占用底盘功率",1200,87,21,mint,1);
+    for(int j=1;j<ChipCount;j++) {
+        float y=185+(j-1)*127;
+        bool on=b.chip==j, ready=career.unlocked(j);
+        art(ui,on?"selected":"tile",952,y,535,125);
+        auto piece=art(ui,"chip"+to_string(j),748,y-4,75);
+        if(!ready)piece->setOpacity(135);
+        text(ui,chipNames[j],806,y-28,26,tints[j],0,true);
+        text(ui,on?"已装配":ready?"装配":"锁定",1180,y-28,21,on?mint:ready?gold:muted,1,true);
+        text(ui,chipHelp[j],806,y+9,18,white,0);
+        if(!ready)text(ui,chipLocks[j],806,y+36,18,gold,0);
+        hot(952,y,536,124,[this,j]{
+            if(!career.install(j)){toast(chipLocks[j]);return;}
+            save();garage();toast(string("已装配  ")+chipNames[j]);
+        });
+    }
+    text(ui,"每辆车可独立选择一枚芯片",952,644,21,muted);
+    if(b.chip) {
+        button(ui,"卸下芯片",350,637,264);
+        hot(350,637,270,90,[this]{career.install(Empty);save();chips();});
+    } else {
+        art(ui,"stats",350,637,546,76);
+        text(ui,"选一枚芯片，战斗中满足条件就会触发",350,633,22,white);
+    }
 }

@@ -5,7 +5,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 root = Path(__file__).resolve().parents[1]
 out = root / "dist/SkyRivet-Source.zip"
 out.parent.mkdir(exist_ok=True)
-include = ("README.md", "PLAYTEST.md", "CMakeLists.txt", ".gitignore", "Classes", "Resources",
+include = ("README.md", "ART.md", "PARTS.md", "PLAYTEST.md", "CMakeLists.txt", ".gitignore", "Classes", "Resources",
            "tools", "tests", "Preview", "android", "ios", "vendor/cocos2d/AUTHORS",
            "vendor/cocos2d/licenses", "vendor/cocos2d/cmake", "vendor/cocos2d/cocos",
            "vendor/cocos2d/external", "vendor/cocos2d/extensions")

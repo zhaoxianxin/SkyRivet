@@ -183,3 +183,81 @@ for(let i=0;i<2;i++){
  if(i)bg+=many(56,j=>dot(j*67%1920,160+j*157%195,j%3+1,snow))
  render('arena'+(i+1),1920,1080,bg,1.25)
 }
+
+// Ceramic circuit carriers with gold contacts and a backlit status pictogram.
+const tints = ['#91acbf','#ffb02e','#46e3ca','#b99aff','#ff6c4a']
+const glyphs = [
+  line('M-13 0H13 M0 -13V13',snow,6),
+  path('M-5 -21 L12 -21 3 -4 17 -4 -9 23 -3 6 -16 6Z',sun,'#fff3b3',2),
+  path('M-17 -12 L0 -20 17 -12 15 6 Q12 14 0 21 Q-12 14 -15 6Z',ice,snow,2)+line('M0 -12V12 M-11 -7L0 -2 11 -7','#246a86',4),
+  line('M-19 -3 Q0 -22 19 -3 M-11 5 Q0 -7 11 5','#e1beff',5)+dot(0,13,4,snow)+line('M-11 20L12 -19',tints[3],4),
+  path('M-20 17 L-7 -4 -20 -17 -6 -17 7 -4 -6 17Z M0 17 L13 -4 0 -17 13 -17 25 -4 12 17Z','#ff8352',snow,1.7)
+]
+for (let i=0;i<5;i++){
+ const glow=tints[i]
+ let pins=spin(4,many(4,k=>rect(k*12-22,-51,8,18,2,amber,ink,2)))
+ let face=rect(-40,-40,80,83,13,chrome,ink,5)+rect(-36,-36,72,71,10,'#2b425d',ink,3)
+ face+=path('M-22 -30H22L31 -21V21L22 30H-22L-31 21V-21Z',glass,glow,3)
+ face+=spin(4,bolt(-32,-32))+line('M-11 36H11',glow,3)+glyphs[i]
+ render('chip'+i,112,112,at(56,55,pins+face))
+}
+const banner=path('M-48 -18H-22L-9 2H-30Z M-47 1H-25L-9 20H-30Z M48 -18H22L9 2H30Z M47 1H25L9 20H30Z',amber,ink,4)
+render('relay',112,90,at(56,44,banner+path('M0 -35L29 -19V10L0 35 -29 10V-19Z',amber,ink,5)+path('M0 -25L20 -13V6L0 23 -20 6V-13Z',glass,ink,3)+at(-1,1,glyphs[4],.7)))
+render('shock',144,144,at(72,72,dot(0,0,57,'none',snow,5)+spin(12,path('M-3 -52L0 -71 3 -52Z',sun))))
+render('vapor',90,64,at(45,33,ell(-16,4,26,16,'#c8dce7')+dot(4,-5,23,'#e3f4fa')+dot(25,6,16,'#edf5ed')))
+
+// A counterweighted short barrel on a toothed elevation pivot.
+const tube=rect(-30,-18,56,36,7,chrome,ink,4)+rect(-18,-15,43,30,3,glass,ink,3)+
+  many(3,k=>line('M'+(k*9-11)+' -9V9',sun,4))+
+  rect(13,-22,16,44,4,amber,ink,4)+rect(27,-17,9,34,3,steel,ink,3)+line('M31 -10V10',ink,4)
+const pivot=dot(-14,11,19,alloy,ink,4)+dot(-14,11,12,glass,ink,3)+dot(-14,11,6,sun,ink,2)
+render('tool5',96,90,at(48,45,rect(-37,12,55,17,4,chrome,ink,4)+group('rotate(-43)',tube)+pivot),3)
+render('shell',68,40,at(34,20,path('M-32 0L-12 -10 -17 -15 7 -11 10 10 -13 15 -11 9Z',red)+
+  path('M-28 0L-5 -7 9 6Z',sun)+dot(12,0,15,amber,ink,3)+dot(14,0,9,'#fa6935',ink,2)+dot(16,-4,4,snow)),3)
+render('rail',52,430,rect(4,3,44,424,9,'#b92232',ink,4)+rect(25,9,22,412,5,'#ff5537')+
+  many(12,j=>path('M10 '+(j*34+9)+'l26 14 -26 14 9 -14Z',sun))+
+  line('M42 11V417','#ffffca',6)+line('M47 10V420','#ff9e51',3))
+
+// Wide twin-fin keel, soft coil wheels and spiked high-torque rims.
+for(let t=0;t<2;t++){
+ const [a,b,c,d]=palettes[t]
+ const fins=path('M-96 -15L-114 -72 -90 -68 -40 -16Z M-71 -19L-87 -60 -67 -56 -31 -18Z',a,ink,4)+
+   path('M-105 -61L-91 -57 -67 -31 -98 -41Z',d)+line('M-101 -30L-67 -17',ice,4)
+ const keel=path('M-110 -27L-71 -32 50 -22 111 8 93 28H-86Z',c,ink,5)+
+   path('M-104 -23L-72 -28 51 -18 102 7 58 12 -77 13Z',a)+
+   line('M-92 -23L-66 -26 44 -18',b,5)+path('M-55 -24L-32 -22 -52 10 -77 11Z M-24 -22L-15 -21 -32 10 -43 10Z',snow)+
+   rect(16,-11,46,22,7,glass,ink,3)+many(4,j=>line('M'+(24+9*j)+' -6l4 11',ice,3))+
+   path('M62 -10L95 5 72 6Z',sun,ink,3)+line('M-47 20H47',ink,5)+bolt(-88,-12)+bolt(-15,3)+bolt(83,18)
+ render('body3'+t,256,200,at(128,100,fins+at(-14,-53,pilot(t),.92)+keel),3)
+}
+render('tire3',74,74,at(37,37,dot(0,0,30,ink)+spin(12,path('M-6 -26L-7 -33 2 -35 7 -26Z',chrome,ink,2))+
+ dot(0,0,23,steel,ink,3)+dot(0,0,17,glass,ink,3)+spin(6,rect(-3,-20,6,13,2,sun,ink,1.5))+dot(0,0,9,amber,ink,3)+bolt(0,0)),3)
+render('tire4',74,74,at(37,37,dot(0,0,34,glass,ink,4)+dot(0,0,27,ink,chrome,4)+
+ spin(6,line('M-4 -10L3 -12 -4 -16 3 -20 -4 -24',ice,3))+dot(0,0,10,alloy,ink,3)+bolt(0,0)),3)
+render('mod4',78,78,at(39,39,group('rotate(-30)',line('M-20 -17V3 A20 20 0 0 0 20 3V-17',ink,24)+
+ line('M-20 -17V3 A20 20 0 0 0 20 3V-17','#ec5848',16)+many(2,j=>rect(j*40-30,-23,20,16,3,chrome,ink,3))+
+ path('M-3 -28L7 -28 0 -15H8L-5 0 -2 -12H-10Z',sun,ink,2))),3)
+render('mod5',78,78,at(39,39,group('rotate(-27)',rect(-4,-35,8,70,4,amber,ink,3)+dot(0,0,25,glass,ink,4)+
+ dot(0,0,20,'none',ice,3)+dot(0,0,10,amber,ink,3)+group('rotate(18)',path('M-34 1 Q0 13 34 1 Q8 27 -34 1Z',chrome,ink,3))+
+ dot(0,0,4,snow))),3)
+
+// Prism emitter, contact spring, helical bit and a single-use jump bellows.
+const ruby=grad('ruby',['#ffe7ed','#ff6182','#ed2c60','#952196'])
+render('tool6',96,88,at(48,44,rect(-39,-18,43,36,7,chrome,ink,4)+
+ rect(-30,-13,41,26,5,glass,ink,3)+many(3,i=>line('M'+(i*10-22)+' -7V7','#ff75ac',5))+
+ path('M4 -23L29 -16 40 0 29 16 4 23Z',ruby,ink,4)+path('M11 -14L29 -11 33 0 26 6Z','#fff4e2')+
+ rect(-3,-26,13,52,4,amber,ink,3)+line('M16 0H33','#ffefcc',3)),3)
+const springWire='M-19 1L-15 -13 -7 13 0 -13 7 13 15 -13 19 1'
+render('mod6',90,74,at(45,37,rect(-39,-24,16,48,5,chrome,ink,3)+rect(-28,-9,53,18,3,glass,ink,3)+
+ line(springWire,ink,10)+line(springWire,ice,5)+rect(18,-30,22,60,4,amber,ink,4)+
+ many(3,j=>path('M21 '+(j*16-26)+'l16 7v8l-16 -7Z',ink))+bolt(-31,-15)+bolt(-31,15)),3)
+render('tool7',96,84,at(48,42,rect(-39,-22,25,44,6,glass,ink,4)+
+ path('M-17 -23L45 0 -17 23Z',alloy,ink,4)+path('M-14 -18L-2 -15 -14 21 -25 24Z M5 -13L15 -9 7 14 -4 18Z M22 -7L30 -4 26 8 17 11Z',amber,ink,2.6)+rect(-36,-26,10,52,3,chrome,ink,3)),3)
+render('mod7',76,76,at(38,38,rect(-14,-30,28,35,8,chrome,ink,3)+
+ many(3,i=>rect(-23,-12+10*i,46,14,7,i%2?ice:steel,ink,3))+
+ rect(-29,17,58,12,4,amber,ink,4)+path('M0 -34L20 -14H10V-4H-10V-14H-20Z',amber,ink,3)),3)
+render('laser',160,34,rect(1,1,158,32,16,'#ff2f9433')+rect(1,6,158,22,11,'#ff226a77')+
+ rect(0,11,160,12,6,'#ff4979')+rect(1,15,158,5,2,'#fff9e4'))
+render('arc',80,368,many(6,i=>group('translate(0 '+(i*60)+')',path('M16 1L49 14 30 29 68 39 21 61 44 42 9 33 34 17Z','#fff8c6','#ff7544',2))))
+const wave=grad('wave',['#ff875b','#ffc33d','#ff5635'])
+render('warning',146,72,many(3,i=>group('translate('+(i*44+6)+' 3)',path('M0 3H21L47 33 21 63H0L25 33Z',wave,ink,4),.52+.24*i)))

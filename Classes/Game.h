@@ -16,7 +16,7 @@ private:
     };
     struct Vehicle {
         cocos2d::Node *body;
-        cocos2d::Sprite *wheels[2], *tool, *shadow, *aura;
+        cocos2d::Sprite *wheels[2], *tool, *shadow, *aura, *device, *lens;
     };
     sky::Career career;
     int stage=0, theme=0;
@@ -24,6 +24,24 @@ private:
     sky::Build player, enemy;
     sky::Match match;
     sky::Reward prize;
+    sky::RelayRun series;
+    std::array<sky::Build,3> lineup, challengers;
+    int seriesWinner=-1, swapping=-1;
+    float smokeClock=0;
+    void chips();
+    int trialBay=1;
+    bool driveOnly=false;
+    void trial();
+    void breakApart(int side);
+    cocos2d::Sprite *liveRail[2], *tether[2], *rays[2], *electric[2], *arrows[2];
+    int lastSpark=-1;
+    int pulsesSeen[2]{};
+    cocos2d::Label* reverseTag[2];
+    void relay();
+    void relayHeat(bool repeat);
+    void relayPodium();
+    void relayBanner();
+    void showStatus(int side,const sky::Car& car);
     std::string opponentName, eventName;
     cocos2d::Sprite* gate[2];
     cocos2d::Label* status;
@@ -50,7 +68,9 @@ private:
     Vehicle cars[2]{};
     cocos2d::Label *counter, *clockText, *speedText, *health[2];
     cocos2d::LayerColor *bars[2];
-    std::vector<cocos2d::Sprite*> tracers;
+    cocos2d::Label* effects[2]{};
+    cocos2d::Sprite* charge[2]{};
+    std::vector<cocos2d::Sprite*> tracers, shells;
     void hot(float x,float y,float w,float h,std::function<void()> action,int dragId=-2);
     void save();
     void clear();

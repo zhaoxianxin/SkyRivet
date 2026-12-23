@@ -17,7 +17,7 @@ void Game::map() {
         text(ui,locked?"未解锁":i<career.cleared?"已通关 · 重赛":"挑战",x,y+16,21,col);
         if(!locked)hot(x,y,219,110,[this,i]{stage=i;scout({Tour,i});});
     }
-    text(ui,"第 2 站解锁双管速射    /    第 3 站解锁维修舱    /    第 4 站解锁掀翻铲",640,589,22,muted);
+    text(ui,"前 10 站逐步解锁底盘和零件    /    第 9 站 · 螺旋钻    /    第 10 站 · 跃升气囊",640,589,22,muted);
 }
 void Game::cup() {
     theme=2;
@@ -55,7 +55,7 @@ void Game::cup() {
 void Game::scout(Match m) {
     if(!career.eligible(m)){garage();return;}
     match=m;
-    theme=m.mode==Cup?2:m.mode==Sprint?1:m.index/4;
+    theme=m.mode==Cup?4:m.mode==Sprint?1:m.index/4;
     clear();
     player=career.equipped();
     enemy=career.opponent(m);
@@ -79,9 +79,28 @@ void Game::scout(Match m) {
         art(ui,"stats",x,490,524,129);
         text(ui,i?opponentName:"我的战车",x-219,462,25,i?coral:mint,0,true);
         text(ui,"耐久 "+to_string(b.health())+"   伤害 "+to_string(b.damage()),x+222,462,22,white,1);
-        text(ui,titleOf(6+b.weapon)+"    /    "+mounts[b.mount]+"    /    "+titleOf(partId(ModuleSlot,b.gadget)),x,507,22,muted);
+        text(ui,titleOf(b.gunId())+"    /    "+mounts[b.mount]+"    /    "+titleOf(partId(ModuleSlot,b.gadget)),x,507,22,muted);
     }
     art(ui,"mini",640,308,116,102);
+    art(ui,"stats",640,165,568,69);
+    string advice;
+    if(enemy.gadget==bumper)advice="反弹方块会弹开近身车辆，试试远程火力";
+    else if(enemy.weapon==laser)advice="激光蓄能慢，抢先撞歪对方的炮口";
+    else if(enemy.weapon==drill)advice="螺旋钻擅长贴身输出，用反弹方块拉开距离";
+    else if(enemy.gadget==3)advice="对方会自动修复，尝试用重击快速破防";
+    else if(enemy.weapon==mortar)advice="榴炮会瞄准发射时的位置，保持移动可避开爆炸";
+    else if(enemy.weapon==4)advice="小心掀翻铲，试试把前轮换成小轮";
+    else if(enemy.weapon==2 || enemy.weapon==3)advice="对方会远射，用护盾挡住第一轮炮火";
+    else if(enemy.weapon==1)advice="对方重击会击退，远程武器更易保持输出";
+    else advice="锯片贴身才有威力，试试用冲击锤拉开距离";
+    text(ui,advice,640,161,21,white);
+    for(int bay=0;bay<3;bay++) {
+        float x=83+90*bay;
+        bool active=bay==career.active;
+        art(ui,active?"go":"flat",x,77,86,69);
+        text(ui,"车 "+to_string(bay+1),x,73,19,active?navy:white,.5,true);
+        hot(x,77,89,74,[this,bay,m]{career.active=bay;save();scout(m);});
+    }
     text(ui,"VS",640,302,41,gold,.5,true);
     button(ui,"回车库",169,631,214);
     hot(169,631,222,91,[this]{garage();});
@@ -101,7 +120,52 @@ void Game::scout(Match m) {
     hot(1070,630,290,95,[this]{start();});
 }
 void Game::returnToEvent() {
-    if(match.mode==Cup)cup();
+    if(match.mode==Trial)trial();
+    else if(match.mode==Cup)cup();
     else if(match.mode==Sprint)scout({Sprint,career.sprintSeed});
     else map();
+}
+
+// Use actual garage builds without changing the active loadout or economy.
+void Game::trial() {
+    theme=4;
+    clear();
+    art(ui,"stats",640,73,506,93);
+    text(ui,"试车场    /    本地对练",640,69,31,gold,.5,true);
+    button(ui,"返回车库",168,73,225);
+    hot(168,73,225,92,[this]{garage();});
+    for(int i=0;i<2;i++) {
+        float x=i?954:326;
+        int bay=i?trialBay:career.active;
+        auto b=career.equipped(bay);
+        art(ui,"stand",x,361,546);
+        vehicle(ui,b,i,x+(i?30:-30),355-1.32f*(34+32*(b.radius(0)+b.radius(1))),1.32f);
+        art(ui,"stats",x,454,558,108);
+        text(ui,string(i?"陪练":"我方")+" · 车库 "+to_string(bay+1),x,431,25,i?coral:mint,.5,true);
+        text(ui,titleOf(b.gunId())+"   /   "+titleOf(partId(ModuleSlot,b.gadget))+"   /   "+chipNames[b.chip],x,470,21);
+    }
+    art(ui,"mini",640,288,117,99);
+    text(ui,"VS",640,282,42,white,.5,true);
+    for(int i=0;i<3;i++) {
+        float x=795+160*i;
+        art(ui,i==trialBay?"go":"flat",x,548,154,67);
+        text(ui,"车库 "+to_string(i+1),x,544,22,i==trialBay?navy:white,.5,true);
+        hot(x,548,158,73,[this,i]{trialBay=i;trial();});
+    }
+    art(ui,"stats",326,548,550,65);
+    text(ui,"点选右侧陪练车    /    不消耗资源",326,544,21,white);
+    for(int i=0;i<2;i++) {
+        float x=322+630*i;
+        button(ui,i?"推力测试 · 停火":"实战测试",x,637,438,i==0);
+        hot(x,637,440,96,[this,i]{
+            driveOnly=i==1;
+            match={Trial,trialBay};
+            eventName=driveOnly?"推力测试":"实战测试";
+            player=career.equipped();
+            enemy=career.equipped(trialBay);
+            opponentName="陪练车 "+to_string(trialBay+1);
+            prize={};
+            race(false);
+        });
+    }
 }
